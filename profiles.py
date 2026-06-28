@@ -42,7 +42,7 @@ OOK_433_92_ASYNC = {
     Register.IOCFG0: 0x0D,
     Register.FIFOTHR: 0x47,
     Register.PKTCTRL1: 0x04,
-    Register.PKTCTRL0: 0x03,  # asynchronous serial mode
+    Register.PKTCTRL0: 0x30,  # PKT_FORMAT = 3 = asynchronous serial mode
     Register.FSCTRL1: 0x06,
     Register.FSCTRL0: 0x00,
     Register.FREQ2: 0x10,

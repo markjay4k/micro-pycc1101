@@ -176,8 +176,12 @@ class CC1101:
         self.calibrate()
 
     def start_async_tx(self) -> None:
+        if self.gdo0 is not None:
+            self.gdo0.value(0)
         self.idle()
         self.enter_tx()
+        time.sleep_ms(2)
+        print('MARCSTATE during async TX =', hex(self.marcstate()))
 
     def stop_async_tx(self) -> None:
         self.idle()
