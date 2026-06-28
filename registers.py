@@ -2,10 +2,8 @@
 CC1101 register definitions.
 """
 
-from enum import IntEnum
 
-
-class Register(IntEnum):
+class Register:
     IOCFG2 = 0x00
     IOCFG1 = 0x01
     IOCFG0 = 0x02
@@ -57,7 +55,7 @@ class Register(IntEnum):
     FIFO = 0x3F
 
 
-class StatusRegister(IntEnum):
+class StatusRegister:
     PARTNUM = 0x30
     VERSION = 0x31
     FREQEST = 0x32
@@ -69,7 +67,7 @@ class StatusRegister(IntEnum):
     RXBYTES = 0x3B
 
 
-class Strobe(IntEnum):
+class Strobe:
     SRES = 0x30
     SFSTXON = 0x31
     SXOFF = 0x32
@@ -86,8 +84,8 @@ class Strobe(IntEnum):
     SNOP = 0x3D
 
 
-class AccessMode(IntEnum):
-    WRITE = 0x00
-    BURST_WRITE = 0x40
-    READ = 0x80
-    BURST_READ = 0xC0
+class AccessMode:
+    WRITE_SINGLE = 0x00
+    WRITE_BURST = 0x40
+    READ_SINGLE = 0x80
+    READ_BURST = 0xC0

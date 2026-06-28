@@ -1,5 +1,5 @@
 from machine import Pin, SPI
-from typing import Optional
+# from typing import Optional
 import time
 
 from registers import Register
@@ -13,7 +13,7 @@ class CC1101:
     READ_BURST = 0xC0
     WRITE_BURST = 0x40
 
-    def __init__(self, spi: SPI, cs: Pin, gdo0: Optional[Pin] = None) -> None:
+    def __init__(self, spi: SPI, cs: Pin, gdo0: Pin = None) -> None:
         self.spi = spi
         self.cs = cs
         self.gdo0 = gdo0
@@ -35,25 +35,25 @@ class CC1101:
     def strobe(self, command: Strobe) -> int:
         return self._transact(bytes([command]))[0]
 
-    def write_register(self, register: Register, value: int) -> None:
+    def write_register(self, register: Int, value: int) -> None:
         self._transact(bytes([register, value]))
 
-    def read_register(self, register: Register) -> int:
+    def read_register(self, register: Int) -> int:
         return self._transact(
             bytes([register | AccessMode.READ_SINGLE, 0x00])
         )[1]
 
-    def read_status(self, register: StatusRegister) -> int:
+    def read_status(self, register: Int) -> int:
         return self._transact(
             bytes([register | AccessMode.READ_BURST, 0x00])
         )[1]
 
-    def burst_write(self, register: Register, data: bytes) -> None:
+    def burst_write(self, register: Int, data: bytes) -> None:
         self._transact(
             bytes([register | AccessMode.WRITE_BURST]) + data
         )
 
-    def burst_read(self, register: Register, length: int) -> bytes:
+    def burst_read(self, register: Int, length: int) -> bytes:
         rx = self._transact(
             bytes([register | AccessMode.READ_BURST]) + bytes(length)
         )

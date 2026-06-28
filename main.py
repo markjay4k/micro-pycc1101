@@ -2,6 +2,7 @@ from machine import Pin, SPI
 
 from cc1101 import CC1101
 from registers import StatusRegister
+from registers import Register
 
 spi = SPI(
     0,
@@ -21,3 +22,8 @@ radio.write_register(Register.PKTLEN, 0x42)
 print('PKTLEN =', hex(radio.read_register(Register.PKTLEN)))
 print("VERSION =", hex(radio.read_status(StatusRegister.VERSION)))
 print("PARTNUM =", hex(radio.read_status(StatusRegister.PARTNUM)))
+
+radio.burst_write(Register.PATABLE, bytes([0xC0, 0x00]))
+print('PATABLE =', radio.burst_read(Register.PATABLE, 8))
+print('MARCSTATE =', hex(radio.read_status(StatusRegister.MARCSTATE) & 0x1f))
+print('TXBYTES =', radio.read_status(StatusRegister.TXBYTES) & 0x7f)
