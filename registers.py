@@ -89,3 +89,13 @@ class AccessMode:
     WRITE_BURST = 0x40
     READ_SINGLE = 0x80
     READ_BURST = 0xC0
+
+
+class MARCState:
+    SLEEP = 0x00
+    IDLE = 0x01
+    XOFF = 0x02
+    RX = 0x0D
+    TX = 0x13
+    TX_END = 0x14
+    TXFIFO_UNDERFLOW = 0x16

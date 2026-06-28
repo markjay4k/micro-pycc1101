@@ -1,8 +1,5 @@
-from machine import Pin
-from machine import SPI
-
+from machine import Pin, SPI
 from cc1101 import CC1101
-from registers import Register
 
 spi = SPI(
     0,
@@ -14,13 +11,10 @@ spi = SPI(
     miso=Pin(0),
 )
 
-cs = Pin(1, Pin.OUT)
-radio = CC1101(spi, cs)
-
+cs = Pin(1, Pin.OUT, value=1)
+gdo0 = Pin(28, Pin.OUT, value=0)
+radio = CC1101(spi, cs, gdo0)
 radio.reset()
-
-radio.debug_write_register(Register.PKTLEN, 0x42)
-print('PKTLEN =', hex(radio.debug_read_register(Register.PKTLEN)))
-
-radio.write_patable(bytes([0xC0, 0x00]))
+radio.configure_ook_433_92_async()
 radio.dump_basic_status()
+radio.send_ook_test_pattern()

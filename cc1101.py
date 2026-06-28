@@ -6,8 +6,11 @@ from registers import Register
 from registers import StatusRegister
 from registers import Strobe
 from registers import AccessMode
+from registers import MARCState
 from exceptions import TimeoutError
 from exceptions import CC1101Error
+from profiles import OOK_433_92_ASYNC
+from profiles import FSK_433_92
 
 
 class CC1101:
@@ -115,17 +118,16 @@ class CC1101:
     def read_patable(self) -> bytes:
         return self._burst_read(Register.PATABLE, 8)
 
-    # temporary debug helpers
-    def debug_write_register(self, register: int, value: int) -> None:
+    def write_register(self, register: int, value: int) -> None:
         self._write_register(register, value)
 
-    def debug_read_register(self, register: int) -> int:
+    def read_register(self, register: int) -> int:
         return self._read_register(register)
 
-    def debug_burst_write(self, register: int, data: bytes) -> None:
+    def burst_write(self, register: int, data: bytes) -> None:
         self._burst_write(register, data)
 
-    def debug_burst_read(self, register: int, length: int) -> bytes:
+    def burst_read(self, register: int, length: int) -> bytes:
         return self._burst_read(register, length)
 
     def dump_basic_status(self) -> None:
@@ -135,3 +137,60 @@ class CC1101:
         print('TXBYTES =', self.txbytes())
         print('RXBYTES =', self.rxbytes())
         print('PATABLE =', self.read_patable())
+
+    def configure_fsk_433_92(self) -> None:
+        self.idle()
+        for register, value in FSK_433_92.items():
+            self._write_register(register, value)
+        self.write_patable(bytes([0xC0]))
+        self.calibrate()
+
+    def wait_for_idle(self, timeout_ms: int = 250) -> None:
+        start = time.ticks_ms()
+        while self.marcstate() != MARCState.IDLE:
+            if time.ticks_diff(time.ticks_ms(), start) > timeout_ms:
+                raise TimeoutError('Timed out waiting for IDLE')
+            time.sleep_ms(1)
+
+    def transmit(self, payload: bytes, timeout_ms: int = 250) -> None:
+        if len(payload) == 0:
+            raise CC1101Error('Payload cannot be empty')
+        if len(payload) > 61:
+            raise CC1101Error('Payload too large for TX FIFO')
+        self.idle()
+        self.flush_tx()
+        self._write_register(Register.PKTLEN, len(payload))
+        self._burst_write(Register.FIFO, payload)
+        print('TXBYTES before TX =', self.txbytes())
+        self.enter_tx()
+        self.wait_for_idle(timeout_ms)
+        print('MARCSTATE after TX =', hex(self.marcstate()))
+        print('TXBYTES after TX =', self.txbytes())
+
+    def configure_ook_433_92_async(self) -> None:
+        self.idle()
+        for register, value in OOK_433_92_ASYNC.items():
+            self._write_register(register, value)
+        # OOK power table: try ON then OFF first.
+        self.write_patable(bytes([0xC0, 0x00]))
+        self.calibrate()
+
+    def start_async_tx(self) -> None:
+        self.idle()
+        self.enter_tx()
+
+    def stop_async_tx(self) -> None:
+        self.idle()
+        if self.gdo0 is not None:
+            self.gdo0.value(0)
+
+    def send_ook_test_pattern(self, cycles: int = 20) -> None:
+        if self.gdo0 is None:
+            raise CC1101Error('GDO0 pin is not configured')
+        self.start_async_tx()
+        for _ in range(cycles):
+            self.gdo0.value(1)
+            time.sleep_ms(250)
+            self.gdo0.value(0)
+            time.sleep_ms(250)
+        self.stop_async_tx()
