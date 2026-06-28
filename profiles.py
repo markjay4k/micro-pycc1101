@@ -12,7 +12,7 @@ FSK_433_92 = {
     Register.FSCTRL0: 0x00,
     Register.FREQ2: 0x10,
     Register.FREQ1: 0xB0,
-    Register.FREQ0: 0x71,
+    Register.FREQ0: 0x65,
     Register.MDMCFG4: 0xF5,
     Register.MDMCFG3: 0x83,
     Register.MDMCFG2: 0x00,
@@ -47,7 +47,7 @@ OOK_433_92_ASYNC = {
     Register.FSCTRL0: 0x00,
     Register.FREQ2: 0x10,
     Register.FREQ1: 0xB0,
-    Register.FREQ0: 0x71,
+    Register.FREQ0: 0x65,
     Register.MDMCFG4: 0xF5,
     Register.MDMCFG3: 0x83,
     Register.MDMCFG2: 0x30,  # ASK/OOK

@@ -177,7 +177,7 @@ class CC1101:
 
     def start_async_tx(self) -> None:
         if self.gdo0 is not None:
-            self.gdo0.value(0)
+            self.gdo0.value(1)
         self.idle()
         self.enter_tx()
         time.sleep_ms(2)
@@ -186,7 +186,7 @@ class CC1101:
     def stop_async_tx(self) -> None:
         self.idle()
         if self.gdo0 is not None:
-            self.gdo0.value(0)
+            self.gdo0.value(1)
 
     def send_ook_test_pattern(self, cycles: int = 20) -> None:
         if self.gdo0 is None:
@@ -197,4 +197,14 @@ class CC1101:
             time.sleep_ms(250)
             self.gdo0.value(0)
             time.sleep_ms(250)
+        self.stop_async_tx()
+
+    def send_pulses(self, pulses, invert=True):
+        self.start_async_tx()
+        for level, duration_us in pulses:
+            if invert:
+                level = 1 - level
+            self.gdo0.value(level)
+            time.sleep_us(duration_us)
+        self.gdo0.value(0)
         self.stop_async_tx()
