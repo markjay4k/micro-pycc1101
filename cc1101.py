@@ -19,6 +19,8 @@ class CC1101:
         self.cs = cs
         self.gdo0 = gdo0
         self.cs.value(1)
+        self.GD_OFF = 1
+        self.GD_ON = 0
 
     def _select(self) -> None:
         self.cs.value(0)
@@ -177,7 +179,7 @@ class CC1101:
 
     def start_async_tx(self) -> None:
         if self.gdo0 is not None:
-            self.gdo0.value(1)
+            self.gdo0.value(self.GD_OFF)
         self.idle()
         self.enter_tx()
         time.sleep_ms(2)
@@ -186,16 +188,16 @@ class CC1101:
     def stop_async_tx(self) -> None:
         self.idle()
         if self.gdo0 is not None:
-            self.gdo0.value(1)
+            self.gdo0.value(self.GD_OFF)
 
     def send_ook_test_pattern(self, cycles: int = 20) -> None:
         if self.gdo0 is None:
             raise CC1101Error('GDO0 pin is not configured')
         self.start_async_tx()
         for _ in range(cycles):
-            self.gdo0.value(1)
+            self.gdo0.value(self.GD_ON)
             time.sleep_ms(250)
-            self.gdo0.value(0)
+            self.gdo0.value(self.GD_OFF)
             time.sleep_ms(250)
         self.stop_async_tx()
 
@@ -206,5 +208,5 @@ class CC1101:
                 level = 1 - level
             self.gdo0.value(level)
             time.sleep_us(duration_us)
-        self.gdo0.value(0)
+        self.gdo0.value(self.GD_OFF)
         self.stop_async_tx()
