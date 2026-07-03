@@ -1,5 +1,7 @@
 from machine import Pin, SPI
 import time
+import sys
+import uselect
 
 from cc1101 import CC1101
 from recordings import buttons
@@ -10,9 +12,10 @@ PIN_CS = 1
 PIN_SCK = 2
 PIN_MOSI = 3
 PIN_GDO0 = 28
-PRE_WAIT_US = 6000
+PRE_WAIT_US = 20000
 BIT_US = 331
-GAP_US = int(8130 * 0.9 * 8130 / 11461)
+GAP_US_RIGHT = int(8130 * 0.9 * 8130 / 13461)
+GAP_US_LEFT = int(8130 * 0.9 * 8130 / 16000)
 INVERT = True
 remote_right = buttons['right']
 remote_left = buttons['left']
@@ -46,7 +49,7 @@ def send_pulses_raw(pin, pulses):
         time.sleep_us(duration_us)
 
 
-def replay_button(radio, frames):
+def replay_button(radio, frames, gap):
     radio.start_async_tx()
     drive_level(radio.gdo0, 0)
     time.sleep_us(PRE_WAIT_US)
@@ -55,7 +58,7 @@ def replay_button(radio, frames):
         send_pulses_raw(radio.gdo0, pulses)
         drive_level(radio.gdo0, 0)
         if index != len(frames) - 1:
-            time.sleep_us(GAP_US)
+            time.sleep_us(gap)
     drive_level(radio.gdo0, 0)
     time.sleep_us(PRE_WAIT_US)
     radio.stop_async_tx()
@@ -76,23 +79,46 @@ gdo0 = Pin(PIN_GDO0, Pin.OUT, value=0)
 radio = CC1101(spi, cs, gdo0)
 
 
-def control(butt, remote):
-    radio.reset()
-    radio.configure_ook_433_92_async()
-    radio.dump_basic_status()
-    replay_button(radio, remote[butt])
+def control(butt, remote, gap):
+    # radio.reset()
+    # radio.configure_ook_433_92_async()
+    # radio.dump_basic_status()
+    replay_button(radio, remote[butt], gap)
 
 
-replay_button(radio, remote_right['off'])
-time.sleep_us(100000)
-replay_button(radio, remote_right['on'])
-time.sleep_us(100000)
-replay_button(radio, remote_right['night_mode'])
-time.sleep_us(100000)
+pauseo = 100000
+# control('on', remote_right)
+# time.sleep_us(pauseo)
+# control('night_mode', remote_right)
 
-replay_button(radio, remote_left['off'])
-time.sleep_us(100000)
-replay_button(radio, remote_left['on'])
-time.sleep_us(100000)
-replay_button(radio, remote_left['night_mode'])
-time.sleep_us(100000)
+radio.reset()
+radio.configure_ook_433_92_async()
+time.sleep_us(pauseo)
+
+poll = uselect.poll()
+poll.register(sys.stdin, uselect.POLLIN)
+print('ready')
+
+while True:
+    if poll.poll(100):
+        cmd = sys.stdin.readline().strip()
+        if cmd == 'on_right':
+            control('on', remote_right, GAP_US_RIGHT)
+            time.sleep_us(pauseo)
+        elif cmd == 'on_left':
+            control('on', remote_left, GAP_US_LEFT)
+            time.sleep_us(pauseo)
+        elif cmd == 'night_right':
+            control('night_mode', remote_right, GAP_US_RIGHT)
+            time.sleep_us(pauseo)
+        elif cmd == 'night_left':
+            control('night_mode', remote_left, GAP_US_LEFT)
+            time.sleep_us(pauseo)
+        elif cmd == 'off_right':
+            control('off', remote_right, GAP_US_RIGHT)
+            time.sleep_us(pauseo)
+        elif cmd == 'off_left':
+            control('off', remote_left, GAP_US_LEFT)
+            time.sleep_us(pauseo)
+        else:
+            print('bad command')
