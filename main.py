@@ -7,6 +7,7 @@ from cc1101 import CC1101
 from recordings import buttons
 
 
+print('main.py starting')
 PIN_MISO = 0
 PIN_CS = 1
 PIN_SCK = 2
@@ -14,8 +15,8 @@ PIN_MOSI = 3
 PIN_GDO0 = 28
 PRE_WAIT_US = 20000
 BIT_US = 331
-GAP_US_RIGHT = int(8130 * 0.9 * 8130 / 13461)
-GAP_US_LEFT = int(8130 * 0.9 * 8130 / 16000)
+GAP_US_RIGHT = int(8130 * 0.9 * 8130 / 13500)
+GAP_US_LEFT = int(8130 * 0.9 * 8130 / 16100)
 INVERT = True
 remote_right = buttons['right']
 remote_left = buttons['left']
